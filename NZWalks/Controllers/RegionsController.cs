@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NZWalks.Data;
 using NZWalks.Models.Domain;
 using NZWalks.Models.DTO;
@@ -17,9 +18,9 @@ public class RegionsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public async Task<IActionResult> GetAll()
     {
-        List<Region> regionsDomain = _dbContext.Regions.ToList();
+        List<Region> regionsDomain = await _dbContext.Regions.ToListAsync();
 
         var regionsDto = new List<RegionDto>();
         foreach (var regionDomain in regionsDomain)
@@ -38,9 +39,9 @@ public class RegionsController : ControllerBase
 
     [HttpGet]
     [Route("{id:guid}")]
-    public IActionResult GetById(Guid id)
+    public async Task<IActionResult> GetById(Guid id)
     {
-        var regionDomain = _dbContext.Regions.FirstOrDefault(x => x.Id == id);
+        var regionDomain = await _dbContext.Regions.FirstOrDefaultAsync(x => x.Id == id);
 
         if (regionDomain == null)
         {
@@ -59,7 +60,7 @@ public class RegionsController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] AddRegionRequestDto addRegionRequestDto)
+    public async Task<IActionResult> Create([FromBody] AddRegionRequestDto addRegionRequestDto)
     {
         var regionDomainModel = new Region
         {
@@ -68,8 +69,8 @@ public class RegionsController : ControllerBase
             RegionImageUrl = addRegionRequestDto.RegionImageUrl
         };
 
-        _dbContext.Regions.Add(regionDomainModel);
-        _dbContext.SaveChanges();
+        await _dbContext.Regions.AddAsync(regionDomainModel);
+        await _dbContext.SaveChangesAsync();
 
         var regionDto = new RegionDto
         {
@@ -84,9 +85,9 @@ public class RegionsController : ControllerBase
 
     [HttpPut]
     [Route("{id:guid}")]
-    public IActionResult Update([FromRoute] Guid id, [FromBody] UpdateRegionRequestDto updateRegionRequestDto)
+    public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateRegionRequestDto updateRegionRequestDto)
     {
-        var regionDomainModel = _dbContext.Regions.FirstOrDefault(region => region.Id == id);
+        var regionDomainModel = await _dbContext.Regions.FirstOrDefaultAsync(region => region.Id == id);
 
         if (regionDomainModel == null)
         {
@@ -97,7 +98,7 @@ public class RegionsController : ControllerBase
         regionDomainModel.Name = updateRegionRequestDto.Name;
         regionDomainModel.RegionImageUrl = updateRegionRequestDto.RegionImageUrl;
 
-        _dbContext.SaveChanges();
+        await _dbContext.SaveChangesAsync();
 
         var regionDto = new RegionDto
         {
@@ -112,9 +113,9 @@ public class RegionsController : ControllerBase
 
     [HttpDelete]
     [Route("{id:guid}")]
-    public IActionResult Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id)
     {
-        var regionDomainModel = _dbContext.Regions.FirstOrDefault(region => region.Id == id);
+        var regionDomainModel = await _dbContext.Regions.FirstOrDefaultAsync(region => region.Id == id);
 
         if (regionDomainModel == null)
         {
@@ -122,7 +123,7 @@ public class RegionsController : ControllerBase
         }
 
         _dbContext.Regions.Remove(regionDomainModel);
-        _dbContext.SaveChanges();
+        await _dbContext.SaveChangesAsync();
         
         var regionDto = new RegionDto
         {
