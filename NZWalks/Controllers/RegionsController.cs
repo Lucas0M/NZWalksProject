@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NZWalks.Data;
 using NZWalks.Models.Domain;
@@ -13,11 +14,13 @@ public class RegionsController : ControllerBase
 {
     private readonly NZWalksDbContext _dbContext;
     private readonly IRegionRepository _regionRepository;
+    private readonly IMapper _mapper;
 
-    public RegionsController(NZWalksDbContext dbContext, IRegionRepository regionRepository)
+    public RegionsController(NZWalksDbContext dbContext, IRegionRepository regionRepository, IMapper mapper)
     {
         _dbContext = dbContext;
         _regionRepository = regionRepository;
+        _mapper = mapper;
     }
 
     [HttpGet]
@@ -25,19 +28,7 @@ public class RegionsController : ControllerBase
     {
         List<Region> regionsDomain = await _regionRepository.GetAllAsync();
 
-        var regionsDto = new List<RegionDto>();
-        foreach (var regionDomain in regionsDomain)
-        {
-            regionsDto.Add(new RegionDto
-            {
-                Id = regionDomain.Id,
-                Name = regionDomain.Name,
-                Code = regionDomain.Code,
-                RegionImageUrl = regionDomain.RegionImageUrl
-            });
-        }
-
-        return Ok(regionsDto);
+        return Ok(_mapper.Map<List<RegionDto>>(regionsDomain));
     }
 
     [HttpGet]
@@ -50,37 +41,18 @@ public class RegionsController : ControllerBase
         {
             return NotFound();
         }
-
-        var regionDto = new RegionDto
-        {
-            Id = regionDomain.Id,
-            Name = regionDomain.Name,
-            Code = regionDomain.Code,
-            RegionImageUrl = regionDomain.RegionImageUrl
-        };
-
-        return Ok(regionDto);
+        
+        return Ok(_mapper.Map<RegionDto>(regionDomain));
     }
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] AddRegionRequestDto addRegionRequestDto)
     {
-        var regionDomainModel = new Region
-        {
-            Code = addRegionRequestDto.Code,
-            Name = addRegionRequestDto.Name,
-            RegionImageUrl = addRegionRequestDto.RegionImageUrl
-        };
+        var regionDomainModel = _mapper.Map<Region>(addRegionRequestDto);
 
         regionDomainModel = await _regionRepository.CreateAsync(regionDomainModel);
 
-        var regionDto = new RegionDto
-        {
-            Id = regionDomainModel.Id,
-            Name = regionDomainModel.Name,
-            Code = regionDomainModel.Code,
-            RegionImageUrl = regionDomainModel.RegionImageUrl
-        };
+        var regionDto = _mapper.Map<AddRegionRequestDto>(regionDomainModel);
 
         return CreatedAtAction(nameof(GetById), new { id = regionDomainModel.Id }, regionDto);
     }
@@ -89,12 +61,7 @@ public class RegionsController : ControllerBase
     [Route("{id:guid}")]
     public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateRegionRequestDto updateRegionRequestDto)
     {
-        var regionDomainModel = new Region
-        {
-            Code = updateRegionRequestDto.Code,
-            Name = updateRegionRequestDto.Name,
-            RegionImageUrl = updateRegionRequestDto.RegionImageUrl
-        };
+        var regionDomainModel = _mapper.Map<Region>(updateRegionRequestDto);
 
         regionDomainModel = await _regionRepository.UpdateAsync(id, regionDomainModel);
 
@@ -103,15 +70,7 @@ public class RegionsController : ControllerBase
             return NotFound();
         }
 
-        var regionDto = new RegionDto
-        {
-            Id = regionDomainModel.Id,
-            Name = regionDomainModel.Name,
-            Code = regionDomainModel.Code,
-            RegionImageUrl = regionDomainModel.RegionImageUrl
-        };
-
-        return Ok(regionDto);
+        return Ok(_mapper.Map<UpdateRegionRequestDto>(regionDomainModel));
     }
 
     [HttpDelete]
@@ -124,16 +83,8 @@ public class RegionsController : ControllerBase
         {
             return NotFound();
         }
-        
-        var regionDto = new RegionDto
-        {
-            Id = regionDomainModel.Id,
-            Name = regionDomainModel.Name,
-            Code = regionDomainModel.Code,
-            RegionImageUrl = regionDomainModel.RegionImageUrl
-        };
 
-        return Ok(regionDto);
+        return Ok(_mapper.Map<RegionDto>(regionDomainModel));
     }
     
 }
