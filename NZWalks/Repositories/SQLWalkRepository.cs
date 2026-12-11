@@ -15,12 +15,12 @@ public class SQLWalkRepository : IWalkRepository
     
     public async Task<List<Walk>> GetAllAsync()
     {
-        return await _dbContext.Walks.ToListAsync();
+        return await _dbContext.Walks.Include("Difficulty").Include("Region").ToListAsync();
     }
 
     public async Task<Walk?> GetByIdAsync(Guid id)
     {
-        return await _dbContext.Walks.FirstOrDefaultAsync(w => w.Id == id);
+        return await _dbContext.Walks.Include("Difficulty").Include("Region").FirstOrDefaultAsync(w => w.Id == id);
     }
 
     public async Task<Walk> CreateAsync(Walk walk)
@@ -28,12 +28,12 @@ public class SQLWalkRepository : IWalkRepository
         await _dbContext.Walks.AddAsync(walk);
         await _dbContext.SaveChangesAsync();
 
-        return walk;
+        return await GetByIdAsync(walk.Id);
     }
 
     public async Task<Walk?> UpdateAsync(Guid id, Walk walk)
     {
-        var existingWalk = await _dbContext.Walks.FirstOrDefaultAsync();
+        var existingWalk = await _dbContext.Walks.FirstOrDefaultAsync(x => x.Id == id);
 
         if (existingWalk == null)
         {
@@ -48,7 +48,7 @@ public class SQLWalkRepository : IWalkRepository
         existingWalk.RegionId = walk.RegionId;
 
         await _dbContext.SaveChangesAsync();
-        return existingWalk;
+        return await GetByIdAsync(existingWalk.Id);
     }
 
     public async Task<Walk?> DeleteAsync(Guid id)
