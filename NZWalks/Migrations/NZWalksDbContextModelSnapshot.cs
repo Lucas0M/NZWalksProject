@@ -16,7 +16,7 @@ partial class NZWalksDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210204620_Seeding Data for Difficulty and Region";
+    public override string LastMigrationId => "20261211120627_Nome alteracoes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -136,7 +136,7 @@ partial class NZWalksDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("DifficultyId")
                     .HasColumnType("uniqueidentifier");
 
-                b.Property<double>("LenghtInKm")
+                b.Property<double>("LengthInKm")
                     .HasColumnType("float");
 
                 b.Property<string>("Name")

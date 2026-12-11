@@ -12,13 +12,11 @@ namespace NZWalks.Controllers;
 [Route("api/[controller]")]
 public class RegionsController : ControllerBase
 {
-    private readonly NZWalksDbContext _dbContext;
     private readonly IRegionRepository _regionRepository;
     private readonly IMapper _mapper;
 
-    public RegionsController(NZWalksDbContext dbContext, IRegionRepository regionRepository, IMapper mapper)
+    public RegionsController(IRegionRepository regionRepository, IMapper mapper)
     {
-        _dbContext = dbContext;
         _regionRepository = regionRepository;
         _mapper = mapper;
     }
@@ -52,7 +50,7 @@ public class RegionsController : ControllerBase
 
         regionDomainModel = await _regionRepository.CreateAsync(regionDomainModel);
 
-        var regionDto = _mapper.Map<AddRegionRequestDto>(regionDomainModel);
+        var regionDto = _mapper.Map<RegionDto>(regionDomainModel);
 
         return CreatedAtAction(nameof(GetById), new { id = regionDomainModel.Id }, regionDto);
     }
@@ -70,7 +68,7 @@ public class RegionsController : ControllerBase
             return NotFound();
         }
 
-        return Ok(_mapper.Map<UpdateRegionRequestDto>(regionDomainModel));
+        return Ok(_mapper.Map<RegionDto>(regionDomainModel));
     }
 
     [HttpDelete]
