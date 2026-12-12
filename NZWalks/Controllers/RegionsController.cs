@@ -46,6 +46,11 @@ public class RegionsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] AddRegionRequestDto addRegionRequestDto)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
         var regionDomainModel = _mapper.Map<Region>(addRegionRequestDto);
 
         regionDomainModel = await _regionRepository.CreateAsync(regionDomainModel);
@@ -59,6 +64,11 @@ public class RegionsController : ControllerBase
     [Route("{id:guid}")]
     public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateRegionRequestDto updateRegionRequestDto)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
         var regionDomainModel = _mapper.Map<Region>(updateRegionRequestDto);
 
         regionDomainModel = await _regionRepository.UpdateAsync(id, regionDomainModel);

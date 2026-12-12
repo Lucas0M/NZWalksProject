@@ -45,6 +45,11 @@ public class WalksController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] AddWalkRequestDto addWalkRequestDto)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
         var walkDomainModel = _mapper.Map<Walk>(addWalkRequestDto);
 
         await _walkRepository.CreateAsync(walkDomainModel);
@@ -58,6 +63,11 @@ public class WalksController : ControllerBase
     [Route("{id:guid}")]
     public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateWalkRequestDto updateWalkRequestDto)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
         var walkDomain = _mapper.Map<Walk>(updateWalkRequestDto);
 
         walkDomain = await _walkRepository.UpdateAsync(id, walkDomain);
