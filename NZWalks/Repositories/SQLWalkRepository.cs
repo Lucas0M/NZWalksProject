@@ -13,7 +13,7 @@ public class SQLWalkRepository : IWalkRepository
         _dbContext = dbContext;
     }
     
-    public async Task<List<Walk>> GetAllAsync(string? filterOn, string? filterQuery)
+    public async Task<List<Walk>> GetAllAsync(string? filterOn, string? filterQuery, string? sortBy, bool isAscending)
     {
         var walks = _dbContext.Walks.Include("Difficulty").Include("Region").AsQueryable();
 
@@ -26,6 +26,18 @@ public class SQLWalkRepository : IWalkRepository
             else if (filterOn.Equals("Description", StringComparison.OrdinalIgnoreCase))
             {
                 walks = walks.Where(x => x.Description.Contains(filterQuery));
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(sortBy))
+        {
+            if (sortBy.Equals("Name", StringComparison.OrdinalIgnoreCase))
+            {
+                walks = isAscending ? walks.OrderBy(x => x.Name) : walks.OrderByDescending(x => x.Name);
+            }
+            else if (sortBy.Equals("Length", StringComparison.OrdinalIgnoreCase))
+            {
+                walks = isAscending ? walks.OrderBy(x => x.LengthInKm) : walks.OrderByDescending(x => x.LengthInKm);
             }
         }
         
