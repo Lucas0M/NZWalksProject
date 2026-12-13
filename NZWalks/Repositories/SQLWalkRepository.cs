@@ -13,9 +13,23 @@ public class SQLWalkRepository : IWalkRepository
         _dbContext = dbContext;
     }
     
-    public async Task<List<Walk>> GetAllAsync()
+    public async Task<List<Walk>> GetAllAsync(string? filterOn, string? filterQuery)
     {
-        return await _dbContext.Walks.Include("Difficulty").Include("Region").ToListAsync();
+        var walks = _dbContext.Walks.Include("Difficulty").Include("Region").AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filterOn) && !string.IsNullOrWhiteSpace(filterQuery))
+        {
+            if (filterOn.Equals("Name", StringComparison.OrdinalIgnoreCase))
+            {
+                walks = walks.Where(x => x.Name.Contains(filterQuery));
+            }
+            else if (filterOn.Equals("Description", StringComparison.OrdinalIgnoreCase))
+            {
+                walks = walks.Where(x => x.Description.Contains(filterQuery));
+            }
+        }
+        
+        return await walks.ToListAsync();
     }
 
     public async Task<Walk?> GetByIdAsync(Guid id)

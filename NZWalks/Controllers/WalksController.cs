@@ -21,10 +21,12 @@ public class WalksController : ControllerBase
         _mapper = mapper;
     }
 
+    // GET - WALKS
+    // /api/walks?filterOn=Name&filterQuery=Park
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] string? filterOn, [FromQuery] string? filterQuery)
     {
-        var walksDomain = await _walkRepository.GetAllAsync();
+        var walksDomain = await _walkRepository.GetAllAsync(filterOn, filterQuery);
 
         return Ok(_mapper.Map<List<WalkDto>>(walksDomain));
     }
