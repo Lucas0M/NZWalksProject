@@ -22,11 +22,13 @@ public class WalksController : ControllerBase
     }
 
     // GET - WALKS
-    // /api/walks?filterOn=Name&filterQuery=Park&sortBy=Name&isAscending=true
+    // /api/walks?filterOn=Name&filterQuery=Park&sortBy=Name&isAscending=true&pageNumber=1&pageSize=1000
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] string? filterOn, [FromQuery] string? filterQuery, [FromQuery] string? sortBy, bool? isAscending)
+    public async Task<IActionResult> GetAll([FromQuery] string? filterOn, [FromQuery] string? filterQuery,
+        [FromQuery] string? sortBy, [FromQuery] bool? isAscending,
+        [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 1000)
     {
-        var walksDomain = await _walkRepository.GetAllAsync(filterOn, filterQuery, sortBy, isAscending ?? true);
+        var walksDomain = await _walkRepository.GetAllAsync(filterOn, filterQuery, sortBy, isAscending ?? true, pageNumber, pageSize);
 
         return Ok(_mapper.Map<List<WalkDto>>(walksDomain));
     }

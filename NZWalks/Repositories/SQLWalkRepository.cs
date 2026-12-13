@@ -13,10 +13,13 @@ public class SQLWalkRepository : IWalkRepository
         _dbContext = dbContext;
     }
     
-    public async Task<List<Walk>> GetAllAsync(string? filterOn, string? filterQuery, string? sortBy, bool isAscending)
+    public async Task<List<Walk>> GetAllAsync(string? filterOn, string? filterQuery,
+        string? sortBy, bool isAscending,
+        int pageNumber = 1, int pageSize = 1000)
     {
         var walks = _dbContext.Walks.Include("Difficulty").Include("Region").AsQueryable();
 
+        // Filtering
         if (!string.IsNullOrWhiteSpace(filterOn) && !string.IsNullOrWhiteSpace(filterQuery))
         {
             if (filterOn.Equals("Name", StringComparison.OrdinalIgnoreCase))
@@ -28,7 +31,8 @@ public class SQLWalkRepository : IWalkRepository
                 walks = walks.Where(x => x.Description.Contains(filterQuery));
             }
         }
-
+        
+        // Sorting
         if (!string.IsNullOrWhiteSpace(sortBy))
         {
             if (sortBy.Equals("Name", StringComparison.OrdinalIgnoreCase))
@@ -41,7 +45,10 @@ public class SQLWalkRepository : IWalkRepository
             }
         }
         
-        return await walks.ToListAsync();
+        // Pagination
+        var skipResults = (pageNumber - 1) * pageSize;
+        
+        return await walks.Skip(skipResults).Take(pageSize).ToListAsync();
     }
 
     public async Task<Walk?> GetByIdAsync(Guid id)
