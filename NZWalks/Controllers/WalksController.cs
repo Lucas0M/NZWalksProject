@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using NZWalks.CustomActionFilters;
-using NZWalks.Data;
 using NZWalks.Models.Domain;
 using NZWalks.Models.DTO;
 using NZWalks.Repositories;
@@ -53,7 +52,7 @@ public class WalksController : ControllerBase
     {
         var walkDomainModel = _mapper.Map<Walk>(addWalkRequestDto);
 
-        await _walkRepository.CreateAsync(walkDomainModel);
+        walkDomainModel = await _walkRepository.CreateAsync(walkDomainModel);
 
         var walkDto = _mapper.Map<WalkDto>(walkDomainModel);
 

@@ -17,7 +17,9 @@ public class SQLWalkRepository : IWalkRepository
         string? sortBy, bool isAscending,
         int pageNumber = 1, int pageSize = 1000)
     {
-        var walks = _dbContext.Walks.Include("Difficulty").Include("Region").AsQueryable();
+        var walks = _dbContext.Walks.Include(w => w.Difficulty)
+            .Include(w => w.Region)
+            .AsQueryable();
 
         // Filtering
         if (!string.IsNullOrWhiteSpace(filterOn) && !string.IsNullOrWhiteSpace(filterQuery))
@@ -53,7 +55,9 @@ public class SQLWalkRepository : IWalkRepository
 
     public async Task<Walk?> GetByIdAsync(Guid id)
     {
-        return await _dbContext.Walks.Include("Difficulty").Include("Region").FirstOrDefaultAsync(w => w.Id == id);
+        return await _dbContext.Walks.Include(w => w.Difficulty)
+            .Include(w => w.Region)
+            .FirstOrDefaultAsync(w => w.Id == id);
     }
 
     public async Task<Walk> CreateAsync(Walk walk)
