@@ -44,4 +44,24 @@ public class AuthController : ControllerBase
 
         return BadRequest("Something went wrong");
     }
+    
+    // POST: /api/Auth/Login
+    [HttpPost]
+    [Route("Login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequestDto loginRequestDto)
+    {
+        var user = await _userManager.FindByEmailAsync(loginRequestDto.Username);
+
+        if (user != null)
+        {
+            var checkPasswordResult = await _userManager.CheckPasswordAsync(user, loginRequestDto.Password);
+
+            if (checkPasswordResult)
+            {
+                return Ok();
+            }
+        }
+
+        return BadRequest("Username or password incorrect");
+    }
 }
